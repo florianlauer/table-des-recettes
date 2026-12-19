@@ -61,7 +61,9 @@ pastille de filtre, rien de centré.
 
 ## Conventions
 
-- Commits manuels, jamais automatiques. Aucune attribution d'assistant dans les messages de
+- Commit, push et ouverture de PR sans demander, depuis une branche. Aucun merge sans demande
+  explicite de Florian.
+- Aucune attribution d'assistant dans les messages de
   commit ni dans les corps de PR.
 - Supprimer des fichiers avec `trash`, pas `rm`.
 
