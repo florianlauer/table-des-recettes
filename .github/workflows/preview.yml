@@ -195,7 +195,9 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          url=$(npx --yes vercel@54.14.0 deploy --prebuilt --token="$VERCEL_TOKEN")
+          set -euo pipefail
+          url=$(npx --yes vercel@66.6.0 deploy --prebuilt --json --token="$VERCEL_TOKEN" \
+            | jq -er '.deployment.url // .url')
           [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]]
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
