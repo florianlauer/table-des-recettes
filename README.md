@@ -18,27 +18,32 @@ pnpm build
 
 ## Déploiement
 
-La production vit sur Vercel, le backend sur Convex, et les deux sont poussés par la même
-commande. C'est `vercel.json` qui la porte :
+Un push sur `main` lance le déploiement de production sur Vercel. La commande de
+[`vercel.json`](./vercel.json) utilise `CONVEX_SELF_HOSTED_URL` et
+`CONVEX_SELF_HOSTED_ADMIN_KEY` pour déployer les fonctions sur le VPS. Elle transmet
+`VITE_CONVEX_URL` au build du frontend, retire la clé admin du build puis lance les migrations.
 
-```
-pnpm exec convex deploy --cmd 'pnpm run build' --cmd-url-env-var-name VITE_CONVEX_URL
-```
+Hors Vercel, `pnpm build` produit un serveur Node autonome. Lance-le avec
+`node dist/server/index.mjs`.
 
-`convex deploy` pousse les fonctions sur le déploiement Convex désigné par `CONVEX_DEPLOY_KEY`,
-injecte son URL dans `VITE_CONVEX_URL`, puis lance le build du frontend. Un push sur `main`
-déclenche la production.
+### Tester une pull request
 
-Nitro n'a **pas** de preset épinglé : il reconnaît Vercel tout seul. Hors Vercel, le même
-`pnpm build` produit donc un serveur Node autonome, lançable par `node dist/server/index.mjs`
-sur n'importe quel hébergeur compatible. Voir https://v3.nitro.build/deploy pour les autres
-presets.
+Ajoute le label `preview` à une PR du dépôt qui cible `main`. Le
+[workflow de preview](./.github/workflows/preview.yml) publie le lien en commentaire.
+Connecte-toi à Vercel pour ouvrir la preview. Les PR de forks sont exclues.
 
-Les previews ne se déclenchent pas toutes seules : `vercel.json` annule tout build git qui n'est
-pas la production, et poser le label `preview` sur une pull request lance
-`.github/workflows/preview.yml`, qui crée un backend Convex jetable, y copie la base de production
-et publie un frontend. Le tout expire au bout de 5 jours.
+Chaque PR dispose de sa propre instance Convex. À la création, le workflow y importe
+les recettes publiées et leurs images d'affichage via l'API publique. Il attribue de
+nouveaux identifiants aux fichiers et utilise la date de l'import comme date de publication.
+Les comptes, les scans et les brouillons restent en production. Les fonctions qui appellent
+OpenRouter sont indisponibles, car le backend ne peut pas joindre Internet.
 
-La procédure d'installation initiale — création du déploiement Convex de production, variables
-d'environnement, secrets GitHub, protection de déploiement Vercel — est décrite dans
-[`docs/superpowers/plans/2026-08-10-t12-deploiement/PLAN.md`](./docs/superpowers/plans/2026-08-10-t12-deploiement/PLAN.md).
+Un push met à jour les fonctions et le frontend en conservant les données de la preview.
+Fermer la PR ou retirer le label supprime le backend et son volume. Toutes les quinze
+minutes, le VPS supprime les instances qui ont atteint cinq jours. Le lien Vercel peut encore
+exister après cette suppression.
+
+Pour repartir de zéro après une expiration ou une création interrompue, retire le label.
+Attends que la suppression se termine avant de remettre le label.
+Le VPS accepte trois previews à la fois. Voir le
+[guide d'installation](./ops/preview/README.md).

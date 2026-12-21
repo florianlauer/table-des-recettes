@@ -1,0 +1,8 @@
+[Unit]
+Description=Expire La Table des recettes PR previews
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/recettes-preview gc
+TimeoutStartSec=10min
