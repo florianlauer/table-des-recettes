@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm exec convex deploy --cmd 'pnpm run build' --cmd-url-env-var-name VITE_CONVEX_URL && if [ \"$VERCEL_ENV\" = production ]; then pnpm exec convex run convex/migrations.ts:runAll --prod --codegen disable --typecheck disable; fi",
+  "buildCommand": "unset CONVEX_DEPLOY_KEY && pnpm exec convex deploy --cmd 'env -u CONVEX_SELF_HOSTED_ADMIN_KEY pnpm run build' --cmd-url-env-var-name VITE_CONVEX_URL && if [ \"$VERCEL_ENV\" = production ]; then pnpm run migrate --codegen disable --typecheck disable; fi",
   "ignoreCommand": "test \"$VERCEL_ENV\" != production || git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . ':(top,exclude)backup/**'",
   "headers": [
     {
