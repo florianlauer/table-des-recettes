@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Test preview lifecycle
+        run: python3 -B -m unittest discover -s ops/preview
+
       # Reads the pnpm version from `packageManager` in package.json, so CI installs with the same
       # pnpm as everyone else. It must come before setup-node, whose `cache: pnpm` calls it.
       - uses: pnpm/action-setup@v6
